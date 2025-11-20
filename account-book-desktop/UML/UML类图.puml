@@ -1,0 +1,93 @@
+@startuml
+class Transaction {
+  - String transactionId
+  - long tradeTime
+  - double amount
+  - String paymentSource
+  - String remark
+  - Category category
+  - List<Tag> tags
+  - boolean isDeleted
+  + Transaction(...)
+  + getTradeTime(): long
+  + getAmount(): double
+  + getCategory(): Category
+  + getTags(): List<Tag>
+  + setDeleted(boolean): void
+  + setAmount(double): void
+  + setCategory(Category): void
+}
+
+class Category {
+  - int categoryId
+  - String name
+  - boolean isDefault
+  + Category(int, String, boolean)
+  + getName(): String
+  + getCategoryId(): int
+  + isDefault(): boolean
+}
+
+class Tag {
+  - int tagId
+  - String name
+  + Tag(int, String)
+  + getName(): String
+  + getTagId(): int
+}
+class DBUtil {
+  - Connection connection
+  + DBUtil()
+  + getAllTransactions(boolean): List<Transaction>
+  + getTransactionsByTime(long, long): List<Transaction>
+  + getAllCategories(): List<Category>
+  + getCategoryExpense(int, long, long): double
+  + insertTransaction(Transaction): void
+  + deleteTransaction(String): void
+  + addCategory(Category): void
+  + addTag(Tag): void
+}
+
+class DataExportService {
+  - Stage mainStage
+  - DBUtil dbUtil
+  + DataExportService(Stage, DBUtil)
+  + exportToCSV(): boolean
+}
+
+class StatisticsService {
+  - DBUtil dbUtil
+  + StatisticsService(DBUtil)
+  + calculateTimeStat(long, long): TimeStat
+  + showPieChart(long, long): void
+  + showBarChart(List<Long>): void
+  
+}
+
+class BillRecognitionService {
+  - Stage mainStage
+  + BillRecognitionService(Stage)
+  + selectBillFile(): File
+  + parseBill(File, List<Category>): List<Transaction>
+}
+
+class DesktopApp {
+  - BorderPane mainLayout
+  - DBUtil dbUtil
+  - BillRecognitionService recognitionService
+  - StatisticsService statisticsService
+  - DataExportService exportService
+  + start(Stage): void
+  + main(String[]): void
+}
+
+Transaction "N" -- "1" Category: 属于
+Transaction "N" -- "N" Tag: 包含
+DesktopApp "1" *-- "1" DBUtil: 使用
+DesktopApp "1" *-- "1" DataExportService: 包含
+DesktopApp "1" *-- "1" StatisticsService: 包含
+DesktopApp "1" *-- "1" BillRecognitionService: 包含
+DataExportService "1" -- "1" DBUtil: 依赖
+StatisticsService "1" -- "1" DBUtil: 依赖
+BillRecognitionService "1" -- "N" Transaction: 生成
+@enduml
